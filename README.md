@@ -72,7 +72,7 @@ pip install -r src/python/requirements.txt
 python src/python/plot_results.py                                     # → results/*.png
 ```
 
-Windows(Visual Studio)에서는 실행 파일이 `build\Release\`에 생겨요. 이때 실행 위치 기준 경로가 한 단계 깊어지므로, 실험은 `build\Release\experiments.exe ..\..\data\ ..\..\results\`처럼 데이터·결과 폴더를 인자로 주세요. 콘솔에 한글이 깨지면 `chcp 65001`을 먼저 실행하세요. 자기 사진은 `python src/python/make_test_images.py --photo 사진.jpg data/내사진.bmp 160`으로 흑백 BMP(세로 160픽셀)로 바꾼 뒤 `encode`에 넣으면 돼요. 원본 JPEG의 촬영 위치 같은 메타데이터는 BMP에 남지 않아요.
+Visual Studio 2022에서 '로컬 폴더 열기'로 이 폴더를 열고 '모두 빌드'하면 out\build\x64-Debug\spectro.exe가 생겨요. 터미널에서 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8을 먼저 실행하면 한글이 깨지지 않아요.
 
 **주요 옵션:**
 - `--fmin 1000 --df 50 --coldur 0.04`: 시작 주파수, 행 간격, 열 길이
@@ -143,3 +143,10 @@ TP_2024105592_황지민/
 - F. J. Harris, "On the use of windows for harmonic analysis with the discrete Fourier transform," *Proc. IEEE*, vol. 66, no. 1, 1978
 - Wikipedia, "Spectrogram", "Crest factor", "Rice distribution"
 - 외부 코드나 데이터는 쓰지 않았어요. 테스트 이미지와 배경 음악은 직접 생성했고(`src/python/make_test_images.py`, `src/melody.cpp`), 사진 2장은 직접 촬영했어요. 글꼴은 Noto Sans CJK(SIL Open Font License)를 썼어요.
+
+## 9. 내가 직접 한 부분
+
+- **주제 선정:** 여러 강의 주제들이 있었지만 한눈에 새로운 결과물을 만들어보고 확인해보기에는 이미지, 소리가 직접적인 것 같다는 생각이 들었다. 실제로 수업 실습을 진행하면서 다른 주제들에 비해 이 두 가지가 코드만으로 이미지, 소리 파일이 만들어진다는 부분이 신기했고 흥미로웠기 때문에 크게 1강, 2강 내용을 토대로 주제를 정하게 되었다.
+- **사진 촬영과 실험:** 직접 찍은 풍경 사진과 고양이 사진을 흑백 BMP로 바꿔 실험 E6에 사용했다.
+- **Windows 빌드와 검증:** Visual Studio 2022에서 빌드하다 `/O2`와 `/RTC1` 옵션 충돌 에러(D8016)를 발견해 CMakeLists.txt를 고쳤다. 한글 출력 깨짐도 해결했다. Windows 실행 결과가 리눅스 결과와 소수점까지 같음을 확인했다.
+- **소감:** 전에는 소리와 그림이 서로 완전히 분리된 대상이라고 생각했으나 소프트웨어에서는 "숫자 배열"이라는 같은 대상이라는 것을 직접적으로 체감할 수 있었다. 
