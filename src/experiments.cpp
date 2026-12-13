@@ -87,23 +87,28 @@ void expPhase(const GrayImage& img) {
     }
 
     // (b) 무작위 위상 N=128 신호의 진폭 분포 (σ = √(N/2) 로 나눠 표준화) → 가우시안과 비교
+    //     Δf=50 Hz 배수 주파수라 신호가 20 ms 주기로 반복되므로, 위상 시드 50개를 모아 표본 수를 늘린다
     {
         GrayImage col(1, 128, 255);
         SpectroParams p;
-        p.colDur = 1.0;
-        p.seed = 1;
-        std::vector<double> x = encodeImage(col, p);
+        p.colDur = 0.02;                                     // 한 주기(20 ms) = 882 샘플
         double sigma = std::sqrt(128 / 2.0);
         const int bins = 100;
         std::vector<double> hist(bins, 0.0);
-        for (double v : x) {
-            int b = static_cast<int>((v / sigma + 5.0) / 10.0 * bins);
-            if (b >= 0 && b < bins) hist[b] += 1.0;
+        size_t total = 0;
+        for (unsigned seed = 1; seed <= 50; ++seed) {
+            p.seed = seed;
+            std::vector<double> x = encodeImage(col, p);
+            for (double v : x) {
+                int b = static_cast<int>((v / sigma + 5.0) / 10.0 * bins);
+                if (b >= 0 && b < bins) hist[b] += 1.0;
+            }
+            total += x.size();
         }
         std::ofstream h(OUT + "e2_histogram.csv");
         h << "z,density\n";
         for (int b = 0; b < bins; ++b)
-            h << -5.0 + (b + 0.5) * 10.0 / bins << "," << hist[b] / (x.size() * (10.0 / bins)) << "\n";
+            h << -5.0 + (b + 0.5) * 10.0 / bins << "," << hist[b] / (total * (10.0 / bins)) << "\n";
 
         // 파형 비교용: N=32 일 때 앞 25 ms
         GrayImage c32(1, 32, 255);

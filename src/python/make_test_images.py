@@ -29,8 +29,8 @@ def khu_test():
 def banner():
     img = Image.new("L", (250, 64), 0)
     d = ImageDraw.Draw(img)
-    d.text((8, 2), "HIDDEN in MUSIC", fill=255, font=font(30))
-    d.text((60, 38), "KHU EE370 · 2026", fill=200, font=font(16))
+    d.text((10, 4), "HIDDEN in MUSIC", fill=255, font=font(26))
+    d.text((56, 38), "KHU EE370 · 2026", fill=200, font=font(16))
     img.convert("RGB").save(os.path.join(ROOT, "data", "banner.bmp"))
 
 
