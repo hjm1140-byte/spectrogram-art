@@ -93,7 +93,7 @@ Visual Studio 2022에서 '로컬 폴더 열기'로 이 폴더를 열고 '모두 
 | E2 잡음 | σ = 0.0005~0.1 | 같은 잡음에서 무작위 위상이 **11.2 dB** 높음 | 배율 비 예측 11.3 dB (차이 0.1 dB). 라이스 분포 모델 곡선과 일치 |
 | E3 에일리어싱 | fs = 16 kHz, 10개 주파수 | 접힘 주파수 측정 오차 < 10⁻¹² Hz. 예측 위치로 읽은 그림 오차 0, 뒤집힘 무시 시 5.2 dB | `f_a = |f − fs·round(f/fs)|` |
 | E4 음악 숨김 | 음악 대비 −10~−70 dB | Hann 창: −30 dB까지 오차 0, −70 dB에서도 33.5 dB. 사각 창은 −30 dB에서 25.6 dB | 성공 기준(−30 dB에서 30 dB) 충족 |
-| E5 크로스페이드 | 페이드 0~0.5 | 클릭 성분(8 kHz 이상 에너지) −45 → −64 dB, 대신 PSNR 오차 0 → 43~33 dB | 화질과 음질의 trade-off |
+| E5 크로스페이드 | 페이드 0-0.5 | 클릭 성분(8 kHz 이상 에너지) −45 → −64 dB, 대신 PSNR 오차 0 → 43-33 dB | 화질과 음질의 trade-off |
 | E6 직접 찍은 사진 | 풍경 213×160, 고양이 120×160 | 잡음 없이 오차 0. 같은 잡음에서 글자 이미지보다 0.7~2.9 dB 좋음 | 라이스 분포 이론 곡선과 일치. 검은 화소 효과 예측 1.95 dB, 측정 1.9 dB |
 
 결과 그림: `results/` 폴더의 `e1_psnr_vs_product.png`, `e6_photos.png`, `e2_noise_psnr.png`, `e2_crest_factor.png`, `e3_alias_image.png`, `e4_hidden_psnr.png`, `e4_hidden_overview.png`, `e5_fade_tradeoff.png` 등이 있어요. 원자료는 `*.csv`예요.
