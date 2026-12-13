@@ -220,6 +220,18 @@ $ ./spectro hide melody.wav banner.bmp hidden.wav --level -30</pre>
   <div class="no">11</div>
 </section>
 
+<!-- 11b -->
+<section class="s"><div class="bar"></div>
+  <div class="tag">05 결과 · E6 직접 찍은 사진</div>
+  <h1>내가 찍은 풍경·고양이 사진도 화소 하나까지 복원</h1>
+  <div class="row">
+    <img src="../../results/e6_photos.png" style="width:800px">
+    <div class="col"><img src="../../results/e6_photos_noise.png" style="width:100%"></div>
+  </div>
+  <div class="take"><b>잡음 없음:</b> 회색 단계가 많은 실제 사진도 오차 0. <b>잡음 속:</b> 사진이 글자 이미지보다 0.7~2.9 dB 좋음 → 잡음은 진폭을 '더하기만' 하므로(라이스 분포) 검은 화소가 많은 글자 이미지(63%)가 불리. 파고율 차이를 뺀 이 효과만 <b>예측 1.95 dB, 측정 1.9 dB</b></div>
+  <div class="no">12</div>
+</section>
+
 <!-- 12 -->
 <section class="s"><div class="bar"></div>
   <div class="tag">06 성공 기준 점검</div>
@@ -232,8 +244,8 @@ $ ./spectro hide melody.wav banner.bmp hidden.wav --level -30</pre>
     <tr><td>E3 에일리어싱</td><td>예측 오차 1 Hz 이내, 복원 40 dB 이상</td><td>&lt; 10<sup>−12</sup> Hz, 예측 위치로 오차 0</td><td class="ok">달성</td></tr>
     <tr><td>E4 음악 숨김</td><td>−30 dB에서 PSNR 30 dB 이상</td><td>Hann 창 오차 0 (사각 창 25.6 dB)</td><td class="ok">달성</td></tr>
   </table>
-  <p class="small" style="margin-top:14px">원자료: results/*.csv · 재현: ./experiments 후 python src/python/plot_results.py</p>
-  <div class="no">12</div>
+  <p class="small" style="margin-top:14px">추가 실험 E6(직접 찍은 사진): 잡음 없이 오차 0, 잡음 속 PSNR이 이론(라이스 분포)과 일치 · 원자료 results/*.csv · 재현: ./experiments 후 python src/python/plot_results.py</p>
+  <div class="no">13</div>
 </section>
 
 <!-- 13 -->
@@ -243,7 +255,7 @@ $ ./spectro hide melody.wav banner.bmp hidden.wav --level -30</pre>
   <div class="row">
     <div class="col"><h2>결론</h2>
       <ul>
-        <li>1강의 사인파·AM과 2강의 BMP만으로 '소리 속 그림'을 인코딩·복원하는 도구를 완성</li>
+        <li>1강의 사인파·AM과 2강의 BMP만으로 '소리 속 그림'을 인코딩·복원하는 도구를 완성 (직접 찍은 사진까지)</li>
         <li>복원이 완벽해지는 조건(<b>Δf·T 정수</b>), 위상의 효과(<b>√(2N) vs 가우시안</b>), 접힘 위치를 <b>이론으로 예측하고 수치로 확인</b></li>
         <li>같은 설계라도 <b>창 함수 선택</b>이 음악 속 숨김의 성패를 가름</li>
       </ul></div>
@@ -255,7 +267,7 @@ $ ./spectro hide melody.wav banner.bmp hidden.wav --level -30</pre>
       </ul></div>
   </div>
   <div class="take">AI 활용: Claude로 주제 구체화·코드 초안·그래프 스크립트를 보조받고, 모든 수치는 이론식과 대조해 검증 (README 'AI 활용 내역')</div>
-  <div class="no">13</div>
+  <div class="no">14</div>
 </section>
 
 </body></html>

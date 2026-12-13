@@ -20,7 +20,7 @@ BMP 이미지를 소리(WAV)로 바꾸는 프로그램이에요. 그 소리를 �
 - 내적(구간 적분)으로 진폭을 추정하는 디코더를 만들었어요. 6강 QPSK의 내적 복조와 같은 원리예요.
 - FFT 스펙트로그램 뷰어를 직접 구현했어요.
 - 음악 속에 그림을 숨기는 기능을 넣었어요.
-- 이론값과 비교하는 정량 실험 5가지를 했어요.
+- 이론값과 비교하는 정량 실험 6가지를 했어요. 직접 찍은 사진 실험도 포함돼요.
 
 ## 2. 원리
 
@@ -65,14 +65,14 @@ cd build
 ./spectro view hidden.wav hidden_spectrogram.bmp --fmax 20000
 ./spectro decode hidden.wav banner_out.bmp --height 64 --fmin 15000
 
-# 4) 실험 E1~E5 전체 재현 (약 20초) → results/*.csv, *.bmp
+# 4) 실험 E1~E6 전체 재현 (약 20초) → results/*.csv, *.bmp
 ./experiments
 cd ..
 pip install -r src/python/requirements.txt
 python src/python/plot_results.py                                     # → results/*.png
 ```
 
-Windows(Visual Studio)에서는 실행 파일이 `build\Release\`에 생겨요. 이때 실행 위치 기준 경로가 한 단계 깊어지므로, 실험은 `build\Release\experiments.exe ..\..\data\ ..\..\results\`처럼 데이터·결과 폴더를 인자로 주세요. 콘솔에 한글이 깨지면 `chcp 65001`을 먼저 실행하세요. 자기 사진을 숨기려면 24비트 BMP로 저장한 뒤 `encode`에 넣으세요. 세로 128픽셀 이하를 권장해요.
+Windows(Visual Studio)에서는 실행 파일이 `build\Release\`에 생겨요. 이때 실행 위치 기준 경로가 한 단계 깊어지므로, 실험은 `build\Release\experiments.exe ..\..\data\ ..\..\results\`처럼 데이터·결과 폴더를 인자로 주세요. 콘솔에 한글이 깨지면 `chcp 65001`을 먼저 실행하세요. 자기 사진은 `python src/python/make_test_images.py --photo 사진.jpg data/내사진.bmp 160`으로 흑백 BMP(세로 160픽셀)로 바꾼 뒤 `encode`에 넣으면 돼요. 원본 JPEG의 촬영 위치 같은 메타데이터는 BMP에 남지 않아요.
 
 **주요 옵션:**
 - `--fmin 1000 --df 50 --coldur 0.04`: 시작 주파수, 행 간격, 열 길이
@@ -94,13 +94,15 @@ Windows(Visual Studio)에서는 실행 파일이 `build\Release\`에 생겨요. 
 | E3 에일리어싱 | fs = 16 kHz, 10개 주파수 | 접힘 주파수 측정 오차 < 10⁻¹² Hz. 예측 위치로 읽은 그림 오차 0, 뒤집힘 무시 시 5.2 dB | `f_a = |f − fs·round(f/fs)|` |
 | E4 음악 숨김 | 음악 대비 −10~−70 dB | Hann 창: −30 dB까지 오차 0, −70 dB에서도 33.5 dB. 사각 창은 −30 dB에서 25.6 dB | 성공 기준(−30 dB에서 30 dB) 충족 |
 | E5 크로스페이드 | 페이드 0~0.5 | 클릭 성분(8 kHz 이상 에너지) −45 → −64 dB, 대신 PSNR 오차 0 → 43~33 dB | 화질과 음질의 trade-off |
+| E6 직접 찍은 사진 | 풍경 213×160, 고양이 120×160 | 잡음 없이 오차 0. 같은 잡음에서 글자 이미지보다 0.7~2.9 dB 좋음 | 라이스 분포 이론 곡선과 일치. 검은 화소 효과 예측 1.95 dB, 측정 1.9 dB |
 
-결과 그림: `results/` 폴더의 `e1_psnr_vs_product.png`, `e2_noise_psnr.png`, `e2_crest_factor.png`, `e3_alias_image.png`, `e4_hidden_psnr.png`, `e4_hidden_overview.png`, `e5_fade_tradeoff.png` 등이 있어요. 원자료는 `*.csv`예요.
+결과 그림: `results/` 폴더의 `e1_psnr_vs_product.png`, `e6_photos.png`, `e2_noise_psnr.png`, `e2_crest_factor.png`, `e3_alias_image.png`, `e4_hidden_psnr.png`, `e4_hidden_overview.png`, `e5_fade_tradeoff.png` 등이 있어요. 원자료는 `*.csv`예요.
 
 **분석 포인트:**
 - 위상을 정렬하면 20 ms마다 사인파가 한꺼번에 겹쳐 뾰족한 펄스가 생겨요. 그래서 클리핑을 피하려면 전체 크기를 3.7배 줄여야 하고, 같은 잡음에서 화질이 그만큼 나빠져요(E2).
 - 음악이 섞이면 사각 창은 강한 저음 성분이 사이드로브를 타고 15 kHz 대역까지 새어 들어와요. Hann 창은 사이드로브가 빠르게 줄어들고, Δf·T = 2에서는 직교성도 유지돼서 두 가지 장점을 다 얻어요(E1, E4).
 - 열 경계에서 진폭이 갑자기 바뀌면 넓은 대역의 '클릭'이 생겨 스펙트로그램에 세로 줄무늬가 보여요. 페이드로 줄일 수 있지만, 페이드 구간이 이웃 열과 섞여서 복원 화질은 떨어져요(E5).
+- 잡음은 진폭을 더하기만 해서(라이스 분포), 검은 화소가 많을수록 오차가 커요. 그래서 중간 밝기가 많은 사진이 글자 이미지보다 잡음에 강해요(E6).
 
 **한계와 개선 방향:**
 - 실제 스피커 → 마이크 전송은 하지 못했어요. 실제 환경에서는 시작 시점 동기화(프리앰블)와 기기별 주파수 응답 보정이 필요해요.
@@ -115,11 +117,11 @@ TP_2024105592_황지민/
 ├─ README.md, CMakeLists.txt
 ├─ src/        main.cpp(명령행), spectro.*(인코더·디코더·FFT), wav.*, bmp.*, melody.*, experiments.cpp
 │  └─ python/  make_test_images.py, plot_results.py, requirements.txt
-├─ data/       khu_test.bmp, banner.bmp, melody.wav
+├─ data/       khu_test.bmp, banner.bmp, landscape.bmp·cat.bmp(직접 찍은 사진의 흑백 변환본), melody.wav
 ├─ results/    실험 CSV, 복원·스펙트로그램 BMP, 그래프 PNG, 예시 WAV
 ├─ slides/     발표자료.pdf
 ├─ video/      발표영상.mp4, script.txt(발표 대본)
-└─ etc/        demo_reveal.mp4(소리 재생과 함께 그림이 나타나는 데모, 21초), slides_src/slides.html(발표자료 원본)
+└─ etc/        demo_reveal.mp4(소리 재생과 함께 그림이 나타나는 데모, 29초), slides_src/slides.html(발표자료 원본)
 ```
 
 ## 7. AI 활용 내역
@@ -140,4 +142,4 @@ TP_2024105592_황지민/
 - A. V. Oppenheim, R. W. Schafer, *Discrete-Time Signal Processing*, 3rd ed., Pearson, 2010: 샘플링·에일리어싱, DFT, 창 함수
 - F. J. Harris, "On the use of windows for harmonic analysis with the discrete Fourier transform," *Proc. IEEE*, vol. 66, no. 1, 1978
 - Wikipedia, "Spectrogram", "Crest factor", "Rice distribution"
-- 외부 코드나 데이터는 쓰지 않았어요. 테스트 이미지와 배경 음악은 직접 생성했어요(`src/python/make_test_images.py`, `src/melody.cpp`). 글꼴은 Noto Sans CJK(SIL Open Font License)를 썼어요.
+- 외부 코드나 데이터는 쓰지 않았어요. 테스트 이미지와 배경 음악은 직접 생성했고(`src/python/make_test_images.py`, `src/melody.cpp`), 사진 2장은 직접 촬영했어요. 글꼴은 Noto Sans CJK(SIL Open Font License)를 썼어요.
