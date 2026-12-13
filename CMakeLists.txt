@@ -1,0 +1,11 @@
+# Visual Studio 2022: 폴더 열기 → CMake 자동 인식 / 명령행: cmake -S . -B build && cmake --build build --config Release
+cmake_minimum_required(VERSION 3.15)
+project(spectrogram_art CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(MSVC)
+  add_compile_options(/utf-8 /O2)
+endif()
+set(CORE src/spectro.cpp src/wav.cpp src/bmp.cpp src/melody.cpp)
+add_executable(spectro     src/main.cpp        ${CORE})
+add_executable(experiments src/experiments.cpp ${CORE})
