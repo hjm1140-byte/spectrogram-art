@@ -118,8 +118,8 @@ TP_2024105592_황지민/
 ├─ data/       khu_test.bmp, banner.bmp, melody.wav
 ├─ results/    실험 CSV, 복원·스펙트로그램 BMP, 그래프 PNG, 예시 WAV
 ├─ slides/     발표자료.pdf
-├─ video/      발표영상.mp4, script.txt
-└─ etc/        demo_reveal.mp4(소리 재생과 함께 그림이 나타나는 데모), 발표자료.pptx
+├─ video/      발표영상.mp4, script.txt(발표 대본)
+└─ etc/        demo_reveal.mp4(소리 재생과 함께 그림이 나타나는 데모, 21초), slides_src/slides.html(발표자료 원본)
 ```
 
 ## 7. AI 활용 내역
