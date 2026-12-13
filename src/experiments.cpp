@@ -5,6 +5,7 @@
 //   E3 나이퀴스트를 넘는 주파수의 에일리어싱 — 접힘 위치 예측 vs 측정
 //   E4 음악 속 숨김 — 숨김 세기별 복원 화질
 //   E5 열 경계 크로스페이드 — 클릭(대역 밖 누설) vs 화질 trade-off
+//   E6 직접 찍은 사진(풍경·고양이) — 회색 단계가 많은 실제 이미지의 복원과 잡음 내성
 //
 // 실행: build 폴더에서 ./experiments   (데이터 ../data, 결과 ../results)
 #include "wav.h"
@@ -268,6 +269,54 @@ void expFade(const GrayImage& img) {
     }
     std::cout << "E5 완료: e5_fade.csv\n";
 }
+
+// ---------------------------------------------------------------- E6
+void expPhotos(const GrayImage& textImg) {
+    const char* names[] = {"landscape", "cat"};
+    std::vector<GrayImage> imgs{textImg};
+    for (const char* n : names) {
+        GrayImage g;
+        if (!readBmpGray(DATA + n + ".bmp", g)) { std::cout << "E6 건너뜀: " << n << ".bmp 없음\n"; return; }
+        imgs.push_back(g);
+    }
+    SpectroParams p;                                         // 기본 설정 (Δf·T = 2, 무작위 위상)
+    std::vector<std::vector<double>> sig(imgs.size());
+    std::vector<double> gain(imgs.size());
+    std::ofstream info(OUT + "e6_photos_info.csv");
+    info << "image,width,height,duration_s,crest,gain,psnr_roundtrip\n";
+    const char* labels[] = {"khu_test", "landscape", "cat"};
+    for (size_t i = 0; i < imgs.size(); ++i) {
+        sig[i] = encodeImage(imgs[i], p);
+        double cf = crestFactor(sig[i], 0, sig[i].size());
+        gain[i] = normalizePeak(sig[i], 0.99);
+        std::vector<double> q = sig[i];
+        quantize16(q);
+        GrayImage d = decodeImage(q, p, imgs[i].h, imgs[i].w, Window::Hann, gain[i]);
+        info << labels[i] << "," << imgs[i].w << "," << imgs[i].h << "," << q.size() / double(p.fs) << ","
+             << cf << "," << gain[i] << "," << psnr(imgs[i], d) << "\n";
+        if (i > 0) {
+            writeWav(OUT + "e6_" + labels[i] + ".wav", q, p.fs);
+            writeSpectrogramBmp(OUT + "e6_spectrogram_" + std::string(labels[i]) + ".bmp", q, p.fs, 2048, 256, 9500, 40);
+        }
+    }
+    std::ofstream csv(OUT + "e6_photos_noise.csv");
+    csv << "sigma,psnr_khu_test,psnr_landscape,psnr_cat\n";
+    const double sigmas[] = {0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1};
+    for (double sg : sigmas) {
+        csv << sg;
+        for (size_t i = 0; i < imgs.size(); ++i) {
+            std::vector<double> y = sig[i];
+            addGaussianNoise(y, sg, 7);
+            quantize16(y);
+            GrayImage d = decodeImage(y, p, imgs[i].h, imgs[i].w, Window::Hann, gain[i]);
+            csv << "," << psnr(imgs[i], d);
+            if (i > 0 && (sg == 0.02 || sg == 0.05))
+                writeBmpGray(OUT + "e6_decoded_" + labels[i] + "_sigma" + fmt(sg) + ".bmp", d);
+        }
+        csv << "\n";
+    }
+    std::cout << "E6 완료: e6_photos_info.csv, e6_photos_noise.csv\n";
+}
 } // namespace
 
 int main(int argc, char** argv) {
@@ -288,5 +337,6 @@ int main(int argc, char** argv) {
     expAlias(img);
     expHidden();
     expFade(img);
+    expPhotos(img);
     return 0;
 }

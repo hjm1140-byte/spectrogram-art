@@ -1,0 +1,4 @@
+image,width,height,duration_s,crest,gain,psnr_roundtrip
+khu_test,256,128,10.24,5.48066,0.0491928,99
+landscape,213,160,8.52,5.03594,0.0428882,99
+cat,120,160,4.8,3.63252,0.0553708,99

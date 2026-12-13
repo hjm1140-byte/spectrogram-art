@@ -259,6 +259,53 @@ def plot_e5():
     save(fig, "e5_spectrogram_compare.png")
 
 
+# ---------------------------------------------------------------- E6
+def plot_e6():
+    info = {row["image"]: row for row in load("e6_photos_info.csv")}
+    n = load("e6_photos_noise.csv")
+    rng = np.random.default_rng(1)
+
+    def theory(img, sigma, gain, nsamp):
+        s = 255.0 * sigma * np.sqrt(3.0 / nsamp) / gain           # Hann 창의 화소 단위 잡음 표준편차
+        i = img + rng.normal(0, s, img.size)
+        q = rng.normal(0, s, img.size)
+        est = np.clip(np.round(np.sqrt(i * i + q * q)), 0, 255)
+        return 10 * np.log10(255 ** 2 / np.mean((est - img) ** 2))
+
+    fig, ax = plt.subplots(figsize=(6.8, 4.0))
+    sig = n["sigma"]
+    for key, color, mk, label, fname in [("khu_test", BLUE, "o", "글자 이미지", "khu_test.bmp"),
+                                         ("landscape", ORANGE, "s", "풍경 사진", "landscape.bmp"),
+                                         ("cat", AQUA, "^", "고양이 사진", "cat.bmp")]:
+        img = bmp(fname, DATA)[:, :, 0].astype(float).ravel()
+        th = [theory(img, s_, float(info[key]["gain"]), 1764) for s_ in sig]
+        ax.plot(sig, th, color=color, linestyle="--", linewidth=1.1, alpha=0.8)
+        black = np.mean(img < 8) * 100
+        ax.plot(sig, n["psnr_" + key], color=color, marker=mk, markersize=6, linestyle="none",
+                label=f"{label} (검은 화소 {black:.0f}%, 파고율 {float(info[key]['crest']):.1f})")
+    ax.plot([], [], color=GRAY, linestyle="--", linewidth=1.1, label="이론 (라이스 분포 모델)")
+    ax.set_xscale("log")
+    ax.set_xlabel("더한 가우시안 잡음 표준편차 σ (WAV 최대값 = 1)")
+    ax.set_ylabel("복원 PSNR [dB] (Hann 창)")
+    ax.set_title("E6. 사진도 이론 곡선대로: 검은 화소가 적을수록 유리", loc="left", fontsize=12)
+    ax.legend(fontsize=8.5, loc="upper right")
+    save(fig, "e6_photos_noise.png")
+
+    psn = {k: dict(zip(sig, n["psnr_" + k])) for k in ["landscape", "cat"]}
+    fig = plt.figure(figsize=(11, 5.2))
+    gs = fig.add_gridspec(2, 3, width_ratios=[1, 1.35, 1])
+    for r, (key, label, aspect) in enumerate([("landscape", "풍경", 213 / 160), ("cat", "고양이", 120 / 160)]):
+        a = fig.add_subplot(gs[r, 0]); a.imshow(bmp(key + ".bmp", DATA)); a.axis("off")
+        a.set_title(f"직접 찍은 {label} 사진 → 흑백 BMP", fontsize=10)
+        a = fig.add_subplot(gs[r, 1])
+        dur = float(info[key]["duration_s"])
+        a.imshow(bmp(f"e6_spectrogram_{key}.bmp"), aspect="auto", extent=[0, dur, 0, 9.5])
+        a.set_title(f"WAV({dur:.1f}초)의 스펙트로그램", fontsize=10); a.set_xlabel("시간 [s]"); a.set_ylabel("kHz"); a.grid(False)
+        a = fig.add_subplot(gs[r, 2]); a.imshow(bmp(f"e6_decoded_{key}_sigma0.05.bmp")); a.axis("off")
+        a.set_title(f"강한 잡음(σ=0.05) 속 복원: {psn[key][0.05]:.1f} dB", fontsize=10)
+    save(fig, "e6_photos.png")
+
+
 # ---------------------------------------------------------------- 개요 그림
 def plot_overview():
     fig, axs = plt.subplots(1, 3, figsize=(11, 2.9), gridspec_kw=dict(width_ratios=[1, 1.5, 1]))
@@ -277,3 +324,4 @@ if __name__ == "__main__":
     plot_e3()
     plot_e4()
     plot_e5()
+    plot_e6()
