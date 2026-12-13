@@ -3,6 +3,7 @@
 #include <fstream>
 #include <iostream>
 #include <cmath>
+#include <cstdlib>
 
 namespace {
 // 리틀 엔디언 정수 쓰기/읽기 도우미 (구조체 패딩 문제를 피하려고 필드를 하나씩 기록)

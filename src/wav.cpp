@@ -5,6 +5,8 @@
 #include <cstring>
 #include <iostream>
 
+static_assert(sizeof(WavHeader) == 44, "WAV 헤더는 44바이트여야 함");
+
 namespace {
 // 실수 샘플 하나를 16비트 정수로 변환(반올림 + 클리핑)
 int16_t toPcm16(double v, bool& clipped) {

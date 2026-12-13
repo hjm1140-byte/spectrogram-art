@@ -72,7 +72,7 @@ pip install -r src/python/requirements.txt
 python src/python/plot_results.py                                     # → results/*.png
 ```
 
-Windows에서는 `./spectro` 대신 `build\Release\spectro.exe`를 쓰면 돼요. 자기 사진을 숨기려면 24비트 BMP로 저장한 뒤 `encode`에 넣으세요. 세로 128픽셀 이하를 권장해요.
+Windows(Visual Studio)에서는 실행 파일이 `build\Release\`에 생겨요. 이때 실행 위치 기준 경로가 한 단계 깊어지므로, 실험은 `build\Release\experiments.exe ..\..\data\ ..\..\results\`처럼 데이터·결과 폴더를 인자로 주세요. 콘솔에 한글이 깨지면 `chcp 65001`을 먼저 실행하세요. 자기 사진을 숨기려면 24비트 BMP로 저장한 뒤 `encode`에 넣으세요. 세로 128픽셀 이하를 권장해요.
 
 **주요 옵션:**
 - `--fmin 1000 --df 50 --coldur 0.04`: 시작 주파수, 행 간격, 열 길이
