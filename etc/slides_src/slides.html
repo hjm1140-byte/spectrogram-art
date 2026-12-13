@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>발표자료</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Noto Sans CJK KR", "Malgun Gothic", sans-serif; color: #1d2633; }
+.s { width: 1280px; height: 720px; padding: 52px 64px 40px; position: relative; page-break-after: always; overflow: hidden; background: #fff; }
+.s:last-child { page-break-after: auto; }
+.bar { position: absolute; left: 0; top: 0; width: 100%; height: 8px; background: #1f3a5f; }
+.no { position: absolute; right: 40px; bottom: 22px; font-size: 15px; color: #8a96a6; }
+.tag { font-size: 16px; font-weight: 700; color: #257de0; letter-spacing: 1px; margin-bottom: 6px; }
+h1 { font-size: 36px; margin: 0 0 22px; color: #1f3a5f; font-weight: 800; line-height: 1.25; }
+h2 { font-size: 22px; margin: 0 0 10px; color: #1f3a5f; }
+p, li { font-size: 21px; line-height: 1.55; }
+ul { margin: 0; padding-left: 26px; }
+li { margin-bottom: 8px; }
+.row { display: flex; gap: 28px; align-items: flex-start; }
+.col { flex: 1; }
+img { display: block; max-width: 100%; }
+.take { position: absolute; left: 64px; right: 64px; bottom: 48px; background: #eef4fb; border-left: 6px solid #257de0; padding: 12px 18px; font-size: 20px; line-height: 1.45; }
+.take b { color: #1f3a5f; }
+table { border-collapse: collapse; width: 100%; font-size: 19px; }
+th, td { border: 1px solid #c9d3df; padding: 9px 12px; text-align: left; vertical-align: top; line-height: 1.4; }
+th { background: #e8eef5; color: #1f3a5f; }
+.hi { color: #257de0; font-weight: 700; }
+.small { font-size: 16px; color: #5a6676; }
+.box { border: 2px solid #1f3a5f; border-radius: 10px; padding: 10px 14px; text-align: center; font-size: 18px; background: #fff; line-height: 1.35; }
+.arrow { font-size: 28px; color: #257de0; align-self: center; }
+.flow { display: flex; gap: 10px; align-items: stretch; margin-bottom: 16px; }
+.flow .box { flex: 1; }
+code, pre { font-family: "Noto Sans Mono CJK KR", monospace; }
+pre { background: #f5f7fa; border: 1px solid #dde3ea; border-radius: 8px; padding: 12px 16px; font-size: 15px; line-height: 1.45; margin: 0; }
+.title { background: #1f3a5f; color: #fff; padding: 0; }
+.title .in { padding: 150px 90px 0; }
+.title h1 { color: #fff; font-size: 54px; margin-bottom: 16px; }
+.title .sub { font-size: 26px; color: #c8d8ec; }
+.title .who { position: absolute; left: 90px; bottom: 80px; font-size: 22px; color: #e7eef7; line-height: 1.6; }
+.title img { position: absolute; right: 70px; bottom: 70px; width: 470px; border-radius: 8px; }
+.ok { color: #0a7d2c; font-weight: 700; }
+</style></head><body>
+
+<!-- 1 -->
+<section class="s title">
+  <div class="in">
+    <div class="sub">소프트웨어랩 (EE370) 기말 Term Project</div>
+    <h1>소리 속에 그림 숨기기</h1>
+    <div class="sub">BMP 이미지를 사인파 합성 WAV로 바꾸고 다시 복원하는<br>스펙트로그램 아트 인코더 · 디코더</div>
+  </div>
+  <div class="who">2024105592 황지민<br>github.com/hjm1140-byte/spectrogram-art</div>
+  <img src="../../results/e4_hidden_overview.png" style="background:#fff;padding:6px">
+</section>
+
+<!-- 2 -->
+<section class="s"><div class="bar"></div>
+  <div class="tag">01 소개</div>
+  <h1>들으면 잡음, 스펙트로그램으로 보면 그림</h1>
+  <img src="../../results/overview_encode_decode.png" style="width:100%;margin-bottom:18px">
+  <ul>
+    <li>1강에서 사인파·AM, 2강에서 픽셀 배열을 다루며 <b>소리와 그림은 같은 숫자 배열</b>이라는 점에 착안</li>
+    <li>목표: 임의의 BMP → WAV(인코더), WAV → BMP(디코더), 그리고 <b>음악의 고음역에 그림 숨기기</b></li>
+    <li>질문: <span class="hi">어떤 조건에서 그림이 정확히 복원되는가?</span> → 이론으로 예측하고 실험으로 검증</li>
+  </ul>
+  <div class="no">2</div>
+</section>
+
+<!-- 3 -->
+<section class="s"><div class="bar"></div>
+  <div class="tag">02 연계 강의</div>
+  <h1>두 강의를 깊게, 한 강의를 보조로</h1>
+  <table>
+    <tr><th style="width:21%">강의</th><th style="width:39%">수업에서 한 것</th><th>이 프로젝트에서 확장한 것</th></tr>
+    <tr><td><b>1-1·1-2강</b><br>사인파·WAV <span class="hi">(핵심)</span></td><td>사인파 1개, AM·FM 파형 생성, 나이퀴스트 확인, 44바이트 헤더로 WAV 저장</td><td>사인파 <b>최대 256개 동시</b> AM 합성, 위상 설계, 16비트 클리핑 관리, 에일리어싱 위치 <b>예측·검증</b>, 추가 청크를 건너뛰는 WAV 읽기</td></tr>
+    <tr><td><b>2강</b><br>BMP <span class="hi">(핵심)</span></td><td>BMP 읽기/쓰기, 1차원 배열 ↔ 2차원 좌표, 상자 그리기</td><td>BMP 직접 파싱(아래 행부터, 4바이트 패딩), 흑백 변환, 스펙트로그램을 <b>컬러 BMP로 렌더링</b>, PSNR 평가</td></tr>
+    <tr><td><b>5강</b><br>랜덤 (보조)</td><td>균등·가우시안 난수, 히스토그램, 몬테카를로</td><td>무작위 위상으로 파고율 감소, <b>중심극한정리</b> 히스토그램 검증, 잡음 내성의 이론(라이스 분포) 비교</td></tr>
+  </table>
+  <p class="small" style="margin-top:14px">디코더의 '내적으로 진폭 읽기'는 6강 QPSK 복조(기저 벡터와의 내적)와 같은 원리를 시간-주파수 격자에 적용한 것</p>
+  <div class="no">3</div>
+</section>
+
+<!-- 4 -->
+<section class="s"><div class="bar"></div>
+  <div class="tag">03 설계</div>
+  <h1>행 = 주파수, 열 = 시간, 밝기 = 진폭</h1>
+  <div class="flow">
+    <div class="box">BMP 읽기<br><span class="small">24비트 → 흑백</span></div><div class="arrow">→</div>
+    <div class="box">행 r → 주파수<br><b>f<sub>r</sub> = f<sub>min</sub> + k·Δf</b></div><div class="arrow">→</div>
+    <div class="box">열 c → 시간 구간<br><b>[cT, (c+1)T)</b></div><div class="arrow">→</div>
+    <div class="box">Σ (밝기/255)·sin(2πf<sub>r</sub>t + φ<sub>r</sub>)<br><span class="small">AM 합성</span></div><div class="arrow">→</div>
+    <div class="box">WAV 저장<br><span class="small">44.1 kHz · 16비트</span></div>
+  </div>
+  <div class="flow">
+    <div class="box">WAV 읽기</div><div class="arrow">→</div>
+    <div class="box">열 구간마다 cos·sin과 <b>내적</b><br><span class="small">= 구간 적분</span></div><div class="arrow">→</div>
+    <div class="box">진폭 Â = 2|Σx·w·e<sup>−jωn</sup>| / Σw</div><div class="arrow">→</div>
+    <div class="box">BMP 저장 · PSNR</div>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <div class="col"><h2>설계에서 정해야 할 세 가지</h2>
+      <ul><li><b>Δf·T</b>: 행 간격과 열 길이 → 이웃 행이 섞이는가? (E1)</li>
+      <li><b>위상 φ</b>: 모두 같게 vs 무작위 → 파형이 튀는가? (E2)</li>
+      <li><b>대역</b>: 나이퀴스트(fs/2)를 넘으면? 음악 위에 얹으면? (E3, E4)</li></ul></div>
+    <div class="col"><h2>기본 설정</h2>
+      <p style="font-size:19px">f<sub>min</sub> = 1 kHz, Δf = 50 Hz, T = 40 ms (Δf·T = 2)<br>256×128 이미지 → 1.0~7.35 kHz, 10.24초</p></div>
+  </div>
+  <div class="no">4</div>
+</section>
+
+<!-- 5 -->
+<section class="s"><div class="bar"></div>
+  <div class="tag">04 구현</div>
+  <h1>C++17 표준 라이브러리만으로 직접 구현</h1>
+  <div class="row">
+    <div class="col" style="flex:0.9">
+      <table style="font-size:17px">
+        <tr><th>파일</th><th>역할</th></tr>
+        <tr><td>wav.cpp</td><td>16비트 WAV 읽기/쓰기, 클리핑 계수</td></tr>
+        <tr><td>bmp.cpp</td><td>24비트 BMP 파싱·저장, 흑백 변환</td></tr>
+        <tr><td>spectro.cpp</td><td>인코더, 내적 디코더, FFT, 스펙트로그램 BMP</td></tr>
+        <tr><td>main.cpp</td><td>명령행: encode · decode · view · hide · melody</td></tr>
+        <tr><td>experiments.cpp</td><td>정량 실험 E1~E5 → CSV, BMP</td></tr>
+        <tr><td>plot_results.py</td><td>그래프 + 이론 곡선</td></tr>
+      </table>
+      <p class="small" style="margin-top:10px">sin() 수백만 번 대신 복소수 회전(e<sup>jω</sup> 곱)으로 계산 → 실험 5종 전체 약 17초</p>
+    </div>
+    <div class="col">
+<pre>// 열 c, 행 r 의 진폭 추정 (spectro.cpp)
+for (int k = 0; k &lt; N; ++k) {
+    double v = x[n0 + k] * wv[k];   // 창 함수
+    I += v * re;                    // cos 성분과 내적
+    Q += v * im;                    // sin 성분과 내적
+    double nre = re*cw - im*sw;     // e^{jω} 곱으로
+    im = re*sw + im*cw;  re = nre;  // 한 샘플 회전
+}
+amp = 2.0 * sqrt(I*I + Q*Q) / sumw;</pre>
+<pre style="margin-top:12px">$ ./spectro encode khu_test.bmp khu.wav
+$ ./spectro view   khu.wav spec.bmp --fmax 11025
+$ ./spectro decode khu.wav out.bmp --height 128
+$ ./spectro hide melody.wav banner.bmp hidden.wav --level -30</pre>
+    </div>
+  </div>
+  <div class="no">5</div>
+</section>
+
+<!-- 6 -->
+<section class="s"><div class="bar"></div>
+  <div class="tag">05 결과 · E1 해상도</div>
+  <h1>Δf·T가 정수일 때만 완벽 복원: 사인파 직교성</h1>
+  <div class="row">
+    <img src="../../results/e1_psnr_vs_product.png" style="width:640px">
+    <div class="col"><img src="../../results/e1_decoded_grid.png" style="width:100%">
+      <p style="font-size:18px;margin-top:10px">Δf·T = 0.5: 이웃 행이 섞여 줄무늬<br>Δf·T = 1, 2: 모든 화소 일치</p></div>
+  </div>
+  <div class="take"><b>이론:</b> 길이 T 구간에서 주파수 차이가 1/T의 정수배인 사인파끼리는 내적이 0 → 행끼리 간섭 없음. <b>측정:</b> Δf·T = 1, 2, 3, 4에서만 오차 0. Hann 창은 정수 사이에서도 덜 무너짐(사이드로브가 작음)</div>
+  <div class="no">6</div>
+</section>
+
+<!-- 7 -->
+<section class="s"><div class="bar"></div>
+  <div class="tag">05 결과 · E2 위상과 파고율</div>
+  <h1>위상을 맞추면 펄스, 흩뜨리면 가우시안</h1>
+  <div class="row">
+    <img src="../../results/e2_waveform.png" style="width:560px">
+    <img src="../../results/e2_crest_factor.png" style="width:560px">
+  </div>
+  <div class="take"><b>정렬 위상:</b> 20 ms마다 N개가 한꺼번에 겹쳐 파고율 = √(2N) (측정과 0.0% 차이). <b>무작위 위상:</b> 중심극한정리로 합이 가우시안이 되어 N = 256에서도 3.4 → 같은 최대값 안에 3.7배 큰 신호를 넣을 수 있음</div>
+  <div class="no">7</div>
+</section>
+
+<!-- 8 -->
+<section class="s"><div class="bar"></div>
+  <div class="tag">05 결과 · E2 잡음 내성</div>
+  <h1>같은 잡음에서 무작위 위상이 11.2 dB 유리</h1>
+  <div class="row">
+    <img src="../../results/e2_noise_psnr.png" style="width:610px">
+    <div class="col"><img src="../../results/e2_histogram.png" style="width:82%;margin:0 auto">
+      <img src="../../results/e2_decoded_compare.png" style="width:100%;margin-top:6px"></div>
+  </div>
+  <div class="take"><b>예측:</b> 배율 비 20·log<sub>10</sub>(0.0492 / 0.0134) = 11.3 dB → <b>측정 11.2 dB</b>. 점선은 '가우시안 잡음 → 진폭 추정치는 라이스 분포'로 계산한 이론 곡선으로, 측정점과 겹침</div>
+  <div class="no">8</div>
+</section>
+
+<!-- 9 -->
+<section class="s"><div class="bar"></div>
+  <div class="tag">05 결과 · E3 에일리어싱</div>
+  <h1>나이퀴스트를 넘긴 그림은 뒤집혀 나타난다</h1>
+  <div class="row">
+    <img src="../../results/e3_alias_tones.png" style="width:470px">
+    <div class="col"><img src="../../results/e3_alias_image.png" style="width:100%"></div>
+  </div>
+  <div class="take"><b>예측:</b> f<sub>a</sub> = |f − fs·round(f/fs)|, fs = 16 kHz. 10개 주파수 모두 측정 오차 &lt; 10<sup>−12</sup> Hz. 8.5~14.85 kHz에 넣은 그림은 1.15~7.5 kHz에 <b>위아래가 뒤집혀</b> 나타나고, 예측한 위치로 읽으면 오차 0 (무시하면 5.2 dB)</div>
+  <div class="no">9</div>
+</section>
+
+<!-- 10 -->
+<section class="s"><div class="bar"></div>
+  <div class="tag">05 결과 · E4 음악 속 숨김</div>
+  <h1>음악 세기의 1/1000(−30 dB)로 숨겨도 오차 0</h1>
+  <div class="row">
+    <img src="../../results/e4_hidden_psnr.png" style="width:520px">
+    <div class="col"><img src="../../results/e4_hidden_overview.png" style="width:100%"></div>
+  </div>
+  <div class="take"><b>원인 분석:</b> 사각 창은 강한 저음(0.1~5 kHz)이 사이드로브를 타고 15 kHz 대역으로 새어 −30 dB에서 25.6 dB에 그침. <b>Hann 창</b>은 사이드로브가 빠르게 줄고 Δf·T = 2에서 직교성도 유지 → −30 dB까지 오차 0, −70 dB에서도 33.5 dB</div>
+  <div class="no">10</div>
+</section>
+
+<!-- 11 -->
+<section class="s"><div class="bar"></div>
+  <div class="tag">05 결과 · E5 실패 사례와 개선</div>
+  <h1>세로 줄무늬(클릭)의 원인과 trade-off</h1>
+  <img src="../../results/e5_spectrogram_compare.png" style="width:1080px;margin:0 auto 12px">
+  <div class="row">
+    <img src="../../results/e5_fade_tradeoff.png" style="width:590px">
+    <div class="col" style="background:#eef4fb;border-left:6px solid #257de0;padding:14px 18px;font-size:19px;line-height:1.5">
+      <b>원인:</b> 열 경계에서 진폭이 계단처럼 바뀌면 넓은 대역 성분(클릭)이 생겨 세로 줄무늬로 보임<br>
+      <b>개선:</b> 경계 크로스페이드로 8 kHz 이상 누설 −45 → −64 dB<br>
+      <b>대가:</b> 이웃 열과 섞여 PSNR 오차 0 → 43~33 dB<br>
+      → 감상용은 페이드, 정확한 전송은 페이드 없음
+    </div>
+  </div>
+  <div class="no">11</div>
+</section>
+
+<!-- 12 -->
+<section class="s"><div class="bar"></div>
+  <div class="tag">06 성공 기준 점검</div>
+  <h1>계획서의 성공 기준 5개 모두 달성</h1>
+  <table>
+    <tr><th style="width:20%">항목</th><th style="width:38%">계획서 기준</th><th>결과</th><th style="width:9%">판정</th></tr>
+    <tr><td>기본 왕복</td><td>PSNR 40 dB 이상</td><td>모든 화소 일치 (오차 0)</td><td class="ok">달성</td></tr>
+    <tr><td>E1 해상도</td><td>Δf·T 정수에서 PSNR 최대</td><td>1, 2, 3, 4에서만 오차 0</td><td class="ok">달성</td></tr>
+    <tr><td>E2 위상</td><td>파고율 √(2N)과 1% 이내, 이득 예측과 1 dB 이내</td><td>0.0% 차이, 11.2 dB vs 예측 11.3 dB</td><td class="ok">달성</td></tr>
+    <tr><td>E3 에일리어싱</td><td>예측 오차 1 Hz 이내, 복원 40 dB 이상</td><td>&lt; 10<sup>−12</sup> Hz, 예측 위치로 오차 0</td><td class="ok">달성</td></tr>
+    <tr><td>E4 음악 숨김</td><td>−30 dB에서 PSNR 30 dB 이상</td><td>Hann 창 오차 0 (사각 창 25.6 dB)</td><td class="ok">달성</td></tr>
+  </table>
+  <p class="small" style="margin-top:14px">원자료: results/*.csv · 재현: ./experiments 후 python src/python/plot_results.py</p>
+  <div class="no">12</div>
+</section>
+
+<!-- 13 -->
+<section class="s"><div class="bar"></div>
+  <div class="tag">07 결론 · 한계</div>
+  <h1>배운 것과 남은 과제</h1>
+  <div class="row">
+    <div class="col"><h2>결론</h2>
+      <ul>
+        <li>1강의 사인파·AM과 2강의 BMP만으로 '소리 속 그림'을 인코딩·복원하는 도구를 완성</li>
+        <li>복원이 완벽해지는 조건(<b>Δf·T 정수</b>), 위상의 효과(<b>√(2N) vs 가우시안</b>), 접힘 위치를 <b>이론으로 예측하고 수치로 확인</b></li>
+        <li>같은 설계라도 <b>창 함수 선택</b>이 음악 속 숨김의 성패를 가름</li>
+      </ul></div>
+    <div class="col"><h2>한계와 개선 방향</h2>
+      <ul>
+        <li>실제 스피커 → 마이크 전송은 미실시: 시작점 동기(프리앰블)와 기기별 주파수 응답 보정이 필요</li>
+        <li>15 kHz 이상도 사람에 따라 들림: 청취 실험으로 숨김 세기 결정 필요</li>
+        <li>흑백만 지원: RGB를 다른 대역에 나눠 컬러로 확장 가능</li>
+      </ul></div>
+  </div>
+  <div class="take">AI 활용: Claude로 주제 구체화·코드 초안·그래프 스크립트를 보조받고, 모든 수치는 이론식과 대조해 검증 (README 'AI 활용 내역')</div>
+  <div class="no">13</div>
+</section>
+
+</body></html>
